@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forever With You 💖</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #ff758c 0%, #ff7eb3 45%, #3a0ca3 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px 16px 95px;
+      overflow-x: hidden;
+      color: #fff;
+      position: relative;
+    }
+    canvas#fx {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .petal {
+      position: fixed;
+      top: -30px;
+      pointer-events: none;
+      z-index: 1;
+      font-size: 1.2rem;
+      animation: fallPetal linear infinite;
+      opacity: 0.85;
+    }
+    @keyframes fallPetal {
+      0% { transform: translateY(-30px) rotate(0deg) translateX(0); }
+      50% { transform: translateY(50vh) rotate(180deg) translateX(25px); }
+      100% { transform: translateY(105vh) rotate(360deg) translateX(-20px); }
+    }
+
+    /* Running Character Track at Bottom */
+    .runner-track {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 68px;
+      background: linear-gradient(to top, rgba(25, 10, 50, 0.75), rgba(255, 255, 255, 0.08));
+      border-top: 2px solid rgba(255, 255, 255, 0.25);
+      z-index: 5;
+      overflow: hidden;
+    }
+    .runner-wrap {
+      position: absolute;
+      bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      animation: runAcross 9s linear infinite;
+      user-select: none;
+    }
+    .runner-wrap:hover { animation-play-state: paused; }
+    @keyframes runAcross {
+      0% { left: -120px; transform: scaleX(1); }
+      49% { left: calc(100% - 90px); transform: scaleX(1); }
+      50% { left: calc(100% - 90px); transform: scaleX(-1); }
+      99% { left: -120px; transform: scaleX(-1); }
+      100% { left: -120px; transform: scaleX(1); }
+    }
+    .runner-char {
+      font-size: 2.2rem;
+      display: inline-block;
+      animation: hop 0.35s infinite alternate;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.35));
+    }
+    @keyframes hop {
+      from { transform: translateY(0) rotate(-6deg); }
+      to { transform: translateY(-8px) rotate(6deg); }
+    }
+    .runner-bubble {
+      background: #fff;
+      color: #d6336c;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 14px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      width: 100%;
+      max-width: 450px;
+      border-radius: 28px;
+      padding: 26px 20px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+      text-align: center;
+      position: relative;
+      z-index: 2;
+      animation: popIn 0.55s ease;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.88); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.25);
+      padding: 5px 15px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 1.58rem; margin-bottom: 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+    p { font-size: 0.96rem; line-height: 1.65; margin-bottom: 16px; color: #fff5f8; }
+    .hero-duo {
+      font-size: 2.8rem;
+      margin: 8px 0 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      animation: floatDuo 2s ease-in-out infinite;
+    }
+    @keyframes floatDuo {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .btn {
+      background: linear-gradient(45deg, #ff2a6d, #ff758c);
+      color: #fff;
+      border: none;
+      padding: 13px 24px;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 42, 109, 0.45);
+      transition: transform 0.2s;
+      margin: 5px;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: none;
+      font-weight: 600;
+    }
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin: 14px 0;
+    }
+    .time-box {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 10px 4px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .time-box strong { display: block; font-size: 1.25rem; color: #ffe066; }
+    .time-box span { font-size: 0.72rem; }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+      margin-top: 10px;
+    }
+    .menu-card {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 20px;
+      padding: 16px 10px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .menu-card:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.28); }
+    .menu-card span { font-size: 1.9rem; display: block; margin-bottom: 5px; }
+    .menu-card strong { font-size: 0.92rem; }
+
+    /* 3 Photos Layout */
+    .photo-3-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .photo-3-grid img {
+      width: 100%;
+      height: 135px;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 2.5px solid #fff;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .photo-3-grid img:hover { transform: scale(1.03); }
+    .photo-3-grid img.wide-photo {
+      grid-column: span 2;
+      height: 165px;
+    }
+
+    /* Unchanging Vow Box */
+    .vow-box {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 20px;
+      padding: 18px 16px;
+      text-align: left;
+      line-height: 1.85;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
+    .vow-box li {
+      list-style: none;
+      margin-bottom: 10px;
+      padding-left: 6px;
+    }
+
+    /* Wheel */
+    .wheel-stage {
+      background: rgba(255, 255, 255, 0.22);
+      border: 3px dashed #ffe066;
+      border-radius: 22px;
+      padding: 24px 16px;
+      margin: 14px 0;
+      min-height: 105px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .wheel-prize {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: #ffe066;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .spinning { animation: shakePrize 0.14s infinite; }
+    @keyframes shakePrize {
+      0% { transform: translateY(-2px) rotate(-1deg); }
+      100% { transform: translateY(2px) rotate(1deg); }
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      justify-content: center;
+      align-items: center;
+      z-index: 20;
+      padding: 20px;
+    }
+    .modal img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: 18px;
+      border: 3px solid #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="fx"></canvas>
+  <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+
+  <div class="card">
+    <!-- SCREEN 1: CELEBRATION INTRO -->
+    <div class="screen active" id="screen-welcome">
+      <div class="badge">🌸 FOREVER & ALWAYS 🌸</div>
+      <div class="hero-duo">
+        <span>🧸</span>
+        <span>💘</span>
+        <span>🌷</span>
+      </div>
+      <h1>ချစ်တယ်လို့ ပြောလိုက်ပြီနော်! 🥰</h1>
+      <p>ဒီနေ့ကစပြီး ကိုယ့်ကမ္ဘာထဲမှာ မင်းတစ်ယောက်တည်းပဲ ရှိတော့မယ်။ အရုပ်လေးတွေနဲ့ ပန်းတွေကြားမှာ အတူတူ ပျော်ရွှင်ကြမယ်နော် ✨</p>
+      <button class="btn" onclick="openCelebration()">ပျော်ရွှင်မှု စတင်မယ် 🎆</button>
+    </div>
+
+    <!-- SCREEN 2: MAIN HUB -->
+    <div class="screen" id="screen-hub">
+      <div class="badge">💞 OFFICIAL COUPLE</div>
+      <h1>တို့နှစ်ယောက်ရဲ့ အချိန်များ</h1>
+      <div class="counter-grid">
+        <div class="time-box"><strong id="d">0</strong><span>ရက်</span></div>
+        <div class="time-box"><strong id="h">0</strong><span>နာရီ</span></div>
+        <div class="time-box"><strong id="m">0</strong><span>မိနစ်</span></div>
+        <div class="time-box"><strong id="s">0</strong><span>စက္ကန့်</span></div>
+      </div>
+
+      <div class="menu-grid">
+        <div class="menu-card" onclick="goScreen('screen-vows')">
+          <span>💍</span>
+          <strong>မပြောင်းလဲတဲ့ ကတိ</strong>
+        </div>
+        <div class="menu-card" onclick="goScreen('screen-wheel')">
+          <span>🎡</span>
+          <strong>ကံစမ်းမဲဘီး</strong>
+        </div>
+        <div class="menu-card" onclick="goScreen('screen-photos')">
+          <span>📸</span>
+          <strong>တို့ပုံလေးများ (၃ ပုံ)</strong>
+        </div>
+        <div class="menu-card" onclick="goScreen('screen-fun')">
+          <span>🧸</span>
+          <strong>အရုပ်လေးရဲ့ စကား</strong>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="btn btn-ghost" style="padding:9px 18px; font-size:0.85rem;" onclick="toggleMusic()">🎵 သီချင်း ဖွင့် / ပိတ်</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: UNCHANGING PROMISES -->
+    <div class="screen" id="screen-vows">
+      <h1>မပြောင်းလဲတဲ့ ကတိစကားများ 💖</h1>
+      <div class="vow-box">
+        <li>🌸 <strong>အချိန်တွေ ဘယ်လောက်ပဲ ပြောင်းပြောင်း</strong> ကိုယ့်ရဲ့ မင်းအပေါ် ချစ်တဲ့စိတ်ကတော့ ဘယ်တော့မှ မပြောင်းလဲဘဲ ဆက်ချစ်သွားပါမယ်။</li>
+        <li>🧸 <strong>စိတ်ကောက်တိုင်း၊ စိတ်ညစ်တိုင်း</strong> ထွက်မပြေးဘဲ အမြဲတမ်း ဘေးမှာနေပြီး ချော့ပေး၊ ဖေးမပေးနေမှာပါ။</li>
+        <li>🌷 <strong>ပန်းတွေလို လှပတဲ့နေ့ရက်တွေ ဖြစ်ဖြစ်၊</strong> မုန်တိုင်းထန်တဲ့ နေ့ရက်တွေ ဖြစ်ဖြစ် လက်တွဲမဖြုတ်ဘဲ အတူကျော်ဖြတ်သွားပါမယ်။</li>
+        <li>♾️ <strong>မနေ့ကထက် ဒီနေ့၊ ဒီနေ့ထက် မနက်ဖြန်</strong> ပိုပြီး နွေးနွေးထွေးထွေးနဲ့ တစ်သက်လုံး ချစ်သွားပါမယ် ❤️</li>
+      </div>
+      <button class="btn btn-ghost" onclick="goScreen('screen-hub')">⬅️ နောက်သို့</button>
+    </div>
+
+    <!-- SCREEN 4: SPIN WHEEL -->
+    <div class="screen" id="screen-wheel">
+      <h1>ကံစမ်းမဲဘီး 🎡</h1>
+      <p style="font-size:0.88rem;">ကံစမ်းမဲ လှည့်ကြည့်ပြီး ပျော်စရာ ဆုလာဘ် ရွေးလိုက်ပါ —</p>
+      <div class="wheel-stage">
+        <div class="wheel-prize" id="wheelDisplay">✨ လှည့်ဖို့ အဆင်သင့်ပဲ ✨</div>
+      </div>
+      <button class="btn" onclick="spinWheel()">ကံစမ်းမဲ လှည့်မယ် 🎲</button>
+      <br>
+      <button class="btn btn-ghost" onclick="goScreen('screen-hub')">⬅️ နောက်သို့</button>
+    </div>
+
+    <!-- SCREEN 5: 3 PHOTOS GALLERY -->
+    <div class="screen" id="screen-photos">
+      <h1>Our Memories 📸</h1>
+      <p style="font-size:0.86rem;">ပုံလေးတွေကို နှိပ်ပြီး အကြီးချဲ့ကြည့်လို့ရတယ်နော် 🌷</p>
+      <div class="photo-3-grid">
+        <img src="1.jpg" alt="Photo 1" class="wide-photo" onclick="zoomPhoto(this.src)">
+        <img src="2.jpg" alt="Photo 2" onclick="zoomPhoto(this.src)">
+        <img src="3.jpg" alt="Photo 3" onclick="zoomPhoto(this.src)">
+      </div>
+      <button class="btn btn-ghost" onclick="goScreen('screen-hub')">⬅️ နောက်သို့</button>
+    </div>
+
+    <!-- SCREEN 6: FUN CHARACTER CORNER -->
+    <div class="screen" id="screen-fun">
+      <h1>အရုပ်လေးရဲ့ စကား 🧸</h1>
+      <div style="font-size:3.2rem; margin:10px 0;">🏃‍♂️💨</div>
+      <p id="funQuote" style="background:rgba(255,255,255,0.2); padding:16px; border-radius:18px; font-weight:600;">
+        ဟေး... ချစ်သူရသွားလို့ ပျော်ပြီး ပြေးနေတာပါနော်! စိတ်ကောက်ရင် လိုက်ဖမ်းမယ် 😜💖
+      </p>
+      <button class="btn" onclick="nextFunQuote()">နောက်တစ်ကြောင်း ဖတ်မယ် 😂</button>
+      <br>
+      <button class="btn btn-ghost" onclick="goScreen('screen-hub')">⬅️ နောက်သို့</button>
+    </div>
+  </div>
+
+  <!-- RUNNING CHARACTER AT BOTTOM -->
+  <div class="runner-track" title="အရုပ်လေးကို နှိပ်ကြည့်ပါ">
+    <div class="runner-wrap" onclick="pokeRunner()">
+      <span class="runner-char">🧸</span>
+      <span class="runner-bubble" id="runnerMsg">ချစ်တယ်နော် 💖</span>
+    </div>
+  </div>
+
+  <!-- PHOTO ZOOM MODAL -->
+  <div class="modal" id="photoModal" onclick="this.style.display='none'">
+    <img id="modalImg" src="" alt="Zoom">
+  </div>
+
+  <script>
+    // Falling flowers / petals
+    const flowers = ['🌸', '🌷', '🌺', '🌼', '💖'];
+    for (let i = 0; i < 16; i++) {
+      const el = document.createElement('div');
+      el.className = 'petal';
+      el.innerText = flowers[i % flowers.length];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.animationDuration = (6 + Math.random() * 6) + 's';
+      el.style.animationDelay = (Math.random() * 6) + 's';
+      el.style.fontSize = (1 + Math.random() * 0.7) + 'rem';
+      document.body.appendChild(el);
+    }
+
+    // Poke running character
+    const runnerPhrases = [
+      "ချစ်တယ်နော် 💖",
+      "မပြေးနဲ့ဦး ဖမ်းမယ် 😜",
+      "မုန့်ဝယ်ကျွေးမယ် 🧋",
+      "အမြဲချစ်နေမှာ 🌸",
+      "ပျော်နေပြီလား 🥰"
+    ];
+    let runnerIdx = 0;
+    function pokeRunner() {
+      runnerIdx++;
+      document.getElementById('runnerMsg').innerText = runnerPhrases[runnerIdx % runnerPhrases.length];
+      launchFireworks();
+    }
+
+    // Live Love Counter starting Dec 14, 2026
+    const startDate = new Date("2026-12-14T00:00:00+06:30").getTime();
+    function updateTimer() {
+      const diff = Math.max(0, Date.now() - startDate);
+      document.getElementById('d').innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+      document.getElementById('h').innerText = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      document.getElementById('m').innerText = Math.floor((diff / 1000 / 60) % 60);
+      document.getElementById('s').innerText = Math.floor((diff / 1000) % 60);
+    }
+    setInterval(updateTimer, 1000);
+    updateTimer();
+
+    function openCelebration() {
+      launchFireworks();
+      const music = document.getElementById('bgMusic');
+      music.volume = 1.0;
+      music.play().catch(() => {});
+      goScreen('screen-hub');
+    }
+
+    function goScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function toggleMusic() {
+      const music = document.getElementById('bgMusic');
+      if (music.paused) music.play();
+      else music.pause();
+    }
+
+    const prizes = [
+      "🧋 ကြိုက်တဲ့ Bubble Tea တစ်ခွက် Free!",
+      "🍜 ညနေစာ မုန့်အကောင်းစား ဝယ်ကျွေးမယ်!",
+      "🥺 စိတ်ကောက်ခွင့် (၁၀) ခါ — ချက်ချင်းချော့မယ်!",
+      "📸 အလှဆုံး ဓာတ်ပုံတွေ အများကြီး ရိုက်ပေးမယ်!",
+      "🎬 ရုပ်ရှင် / ကော်ဖီ Date သွားရမယ်!",
+      "💖 မပြောင်းလဲတဲ့ အချစ်တွေ ထပ်တိုးပေးမယ်!"
+    ];
+
+    function spinWheel() {
+      const box = document.getElementById('wheelDisplay');
+      box.classList.add('spinning');
+      let ticks = 0;
+      const interval = setInterval(() => {
+        box.innerText = prizes[Math.floor(Math.random() * prizes.length)];
+        ticks++;
+        if (ticks > 20) {
+          clearInterval(interval);
+          box.classList.remove('spinning');
+          launchFireworks();
+        }
+      }, 75);
+    }
+
+    const funQuotes = [
+      "ဟေး... ချစ်သူရသွားလို့ ပျော်ပြီး ပြေးနေတာပါနော်! စိတ်ကောက်ရင် လိုက်ဖမ်းမယ် 😜💖",
+      "ကိုယ်က မင်းကို ဘယ်လောက်ချစ်လဲဆိုရင် အရုပ်လေး ပြေးနေတဲ့ အရှိန်ထက်တောင် မြန်သေးတယ် 🚀❤️",
+      "မင်းပြုံးလိုက်ရင် ပန်းတွေတောင် ကြွေကျလာသလိုပဲ 🌸✨",
+      "နောက်ဆို အမြဲတမ်း အတူရှိနေတော့မှာမို့ စိတ်ချပါနော် 🧸💕"
+    ];
+    let funIdx = 0;
+    function nextFunQuote() {
+      funIdx++;
+      document.getElementById('funQuote').innerText = funQuotes[funIdx % funQuotes.length];
+    }
+
+    function zoomPhoto(src) {
+      document.getElementById('modalImg').src = src;
+      document.getElementById('photoModal').style.display = 'flex';
+    }
+
+    function launchFireworks() {
+      const canvas = document.getElementById('fx');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const particles = [];
+      const colors = ['#ffe066', '#ff2a6d', '#ff7eb3', '#ffffff', '#74c0fc'];
+
+      for (let b = 0; b < 5; b++) {
+        const cx = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+        const cy = Math.random() * canvas.height * 0.45 + 50;
+        for (let i = 0; i < 40; i++) {
+          const angle = (Math.PI * 2 * i) / 40;
+          const speed = Math.random() * 4 + 1.5;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          if (p.alpha > 0) {
+            alive = true;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.05;
+            p.alpha -= 0.015;
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        ctx.globalAlpha = 1;
+        if (alive) requestAnimationFrame(animate);
+      }
+      animate();
+    }
+  </script>
+</body>
+</html>
